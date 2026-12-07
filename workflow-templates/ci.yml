@@ -1,0 +1,29 @@
+name: C++ CI
+
+on:
+  push:
+    branches-ignore: [master]
+    tags-ignore: ["**"]
+
+  pull_request:
+    branches: [master]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    if: ${{ github.event.deleted != true }}
+    uses: wwjszz/.github/.github/workflows/cpp-build.yml@main
+    with:
+      build-image: localhost:5000/cxx_builder_devtoolset_8:1.4
+    secrets:
+      CI_SSH_KEY: ${{ secrets.CI_SSH_KEY }}
+
+  coverage:
+    needs: build
+    uses: wwjszz/.github/.github/workflows/cpp-coverage.yml@main
+    with:
+      build-image: localhost:5000/cxx_builder_devtoolset_8:1.4
+    secrets:
+      CI_SSH_KEY: ${{ secrets.CI_SSH_KEY }}

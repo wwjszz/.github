@@ -1,0 +1,29 @@
+name: Generate version tag
+description: Create and push one version tag using the project build script
+
+inputs:
+  build-image:
+    description: Full build container image name (e.g. localhost:5000/cxx_builder_devtoolset_8:1.4)
+    required: true
+
+outputs:
+  tag:
+    description: Generated version tag
+    value: ${{ steps.version.outputs.tag }}
+
+runs:
+  using: composite
+  steps:
+    - name: Generate and push version tag
+      shell: bash
+      env:
+        BUILD_IMAGE: ${{ inputs.build-image }}
+      run: bash "$GITHUB_ACTION_PATH/../shared/run-container.sh" tag/tag.sh
+
+    - name: Export version tag
+      id: version
+      shell: bash
+      run: |
+        tag="$(cat "$GITHUB_WORKSPACE/artifacts/release-tag.txt")"
+        git check-ref-format "refs/tags/$tag"
+        printf 'tag=%s\n' "$tag" >> "$GITHUB_OUTPUT"

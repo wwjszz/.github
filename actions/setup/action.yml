@@ -1,0 +1,34 @@
+name: Setup source and SSH
+description: Check out source and start the SSH agent for private dependencies
+
+inputs:
+  ssh-key:
+    description: SSH private key for source and private build dependencies
+    required: true
+  ref:
+    description: Branch, tag or commit to check out; empty uses the triggering event
+    required: false
+    default: ""
+
+runs:
+  using: composite
+  steps:
+    - name: Checkout source
+      uses: actions/checkout@v7.0.1
+      with:
+        ref: ${{ inputs.ref }}
+        fetch-depth: 0
+        clean: true
+        persist-credentials: false
+        ssh-key: ${{ inputs.ssh-key }}
+
+    - name: Prepare SSH socket path
+      shell: bash
+      run: ln -sfn -- "$RUNNER_TEMP" /tmp/ci-ssh
+
+    - name: Start SSH agent
+      uses: webfactory/ssh-agent@v0.10.0
+      with:
+        ssh-private-key: ${{ inputs.ssh-key }}
+        ssh-auth-sock: /tmp/ci-ssh/agent.sock
+        log-public-key: false

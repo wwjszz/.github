@@ -1,0 +1,71 @@
+name: Reusable C++ CI
+
+on:
+  workflow_call:
+    inputs:
+      runner-label:
+        description: Custom label of the runner
+        required: false
+        type: string
+        default: cpp-cicd-runner
+
+      build-image:
+        description: Full build container image name (e.g. localhost:5000/cxx_builder_devtoolset_8:1.4)
+        required: true
+        type: string
+
+      build-type:
+        description: CMake build type (Debug, Release, or RelWithDebInfo)
+        required: false
+        type: string
+        default: Release
+
+      run-tests:
+        description: Run unit tests after building
+        required: false
+        type: boolean
+        default: true
+
+      coverage:
+        description: Generate and upload coverage reports
+        required: false
+        type: boolean
+        default: false
+
+    secrets:
+      CI_SSH_KEY:
+        description: SSH private key for source and private build dependencies
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: C++ CI
+    runs-on: [self-hosted, linux, x64, "${{ inputs.runner-label }}"]
+    timeout-minutes: 30
+
+    steps:
+      - name: Setup
+        uses: $/actions/setup
+        with:
+          ssh-key: ${{ secrets.CI_SSH_KEY }}
+
+      - name: ${{ inputs.coverage && 'Build, test and coverage' || (inputs.run-tests && 'Build and test' || 'Build') }}
+        uses: $/actions/build-test
+        with:
+          build-image: ${{ inputs.build-image }}
+          build-type: ${{ inputs.build-type }}
+          run-tests: ${{ inputs.run-tests }}
+          coverage: ${{ inputs.coverage }}
+
+      - name: Upload coverage report
+        if: ${{ inputs.coverage }}
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: coverage-report
+          path: build/test_coverage/
+          if-no-files-found: warn
+          # artifact 过期时间（天）
+          retention-days: 30

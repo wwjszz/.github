@@ -1,0 +1,45 @@
+name: C++ Coverage
+
+on:
+  workflow_call:
+    inputs:
+      build-image:
+        description: Full build container image name (e.g. localhost:5000/cxx_builder_devtoolset_8:1.4)
+        required: true
+        type: string
+
+    secrets:
+      CI_SSH_KEY:
+        description: SSH private key for source and private build dependencies
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  coverage:
+    name: Debug build, test and coverage
+    runs-on: [self-hosted, linux, x64, cpp-cicd-runner]
+    timeout-minutes: 30
+
+    steps:
+      - name: Setup
+        uses: $/actions/setup
+        with:
+          ssh-key: ${{ secrets.CI_SSH_KEY }}
+
+      - name: Build, test and generate coverage report
+        uses: $/actions/build-test
+        with:
+          build-image: ${{ inputs.build-image }}
+          build-type: Debug
+          coverage: "true"
+
+      - name: Upload coverage report
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: coverage-report
+          path: build/test_coverage/
+          if-no-files-found: warn
+          # artifact 过期时间（天）
+          retention-days: 30

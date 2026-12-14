@@ -16,6 +16,10 @@ on:
 permissions:
   contents: read
 
+env:
+  STAR_NEXUS_URL: ${{ vars.STAR_NEXUS_URL }}
+  STAR_NEXUS_REPO: ${{ vars.STAR_NEXUS_REPO }}
+
 jobs:
   coverage:
     name: Debug build, test and coverage

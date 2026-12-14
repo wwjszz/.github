@@ -4,14 +4,15 @@ set -euo pipefail
 
 DEFAULT_BUILD_IMAGE_REPO="localhost:5000/cxx_builder_devtoolset_8"
 DEFAULT_BUILD_IMAGE_TAG="1.4"
-DEFAULT_WORKFLOW_REF="main"
+WORKFLOW_REPO_URL="git@github.com:wwjszz/.github.git"
+DEFAULT_BRANCH="main"
 
 usage() {
   cat <<USAGE
 Usage: bash /path/to/install-workflows.sh [--deploy-target TARGET] [--ref REF] [--build-image TAG]
 
   --deploy-target TARGET  none, app or strategy (default: none)
-  --ref REF               wwjszz/.github tag or branch (default: ${DEFAULT_WORKFLOW_REF})
+  --ref REF               wwjszz/.github tag or branch (default: latest remote tag, fallback: ${DEFAULT_BRANCH})
   --build-image TAG       Build image tag like 1.4 or 1.5 (default: ${DEFAULT_BUILD_IMAGE_TAG})
   -h, --help              Show this help
 
@@ -24,7 +25,7 @@ USAGE
 die() { printf 'Error: %s\n' "$*" >&2; exit 1; }
 
 deploy_target=none
-workflow_ref="$DEFAULT_WORKFLOW_REF"
+workflow_ref=""
 build_image_tag="$DEFAULT_BUILD_IMAGE_TAG"
 
 while [[ $# -gt 0 ]]; do
@@ -39,12 +40,13 @@ while [[ $# -gt 0 ]]; do
       shift
       ;;
     --ref)
-      [[ $# -ge 2 ]] || die 'Missing value for --ref'
+      [[ $# -ge 2 && -n "$2" ]] || die 'Missing value for --ref'
       workflow_ref=$2
       shift 2
       ;;
     --ref=*)
       workflow_ref=${1#*=}
+      [[ -n "$workflow_ref" ]] || die '--ref cannot be empty'
       shift
       ;;
     --build-image)
@@ -65,7 +67,6 @@ case "$deploy_target" in
   none|app|strategy) ;;
   *) die '--deploy-target must be none, app or strategy' ;;
 esac
-[[ -n "$workflow_ref" ]] || die '--ref cannot be empty'
 [[ -n "$build_image_tag" ]] || die '--build-image cannot be empty'
 
 build_image="${DEFAULT_BUILD_IMAGE_REPO}:${build_image_tag}"
@@ -76,11 +77,17 @@ for directory in "$target_root/.github" "$target_dir"; do
   [[ ! -L "$directory" ]] || die "Target directory must not be a symlink: $directory"
 done
 
+if [[ -z "$workflow_ref" ]]; then
+  tags_output=$(git ls-remote --tags --refs --sort=-v:refname "$WORKFLOW_REPO_URL")
+  workflow_ref=$(awk 'NR==1 { sub("^.*refs/tags/", "", $2); print $2 }' <<< "$tags_output")
+  workflow_ref="${workflow_ref:-$DEFAULT_BRANCH}"
+fi
+
 scratch=$(mktemp -d "${TMPDIR:-/tmp}/cicd-workflows.XXXXXX")
 trap 'rm -rf -- "$scratch"' EXIT
 
 git -c advice.detachedHead=false clone --quiet --depth 1 --single-branch --branch "$workflow_ref" \
-  "git@github.com:wwjszz/.github.git" "$scratch/source"
+  "$WORKFLOW_REPO_URL" "$scratch/source"
 
 templates_dir="$scratch/source/workflow-templates"
 [[ -d "$templates_dir" ]] || die "Missing source directory: workflow-templates/"

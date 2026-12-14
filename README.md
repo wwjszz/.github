@@ -23,11 +23,11 @@ bash /path/to/install-workflows.sh --deploy-target none
 bash /path/to/install-workflows.sh --deploy-target app
 bash /path/to/install-workflows.sh --deploy-target strategy
 
-# 可选：指定公共工作流版本（默认 main）与构建镜像版本（默认 1.4，如 1.5）
+# 可选：指定公共工作流版本（默认自动取远端最新 tag，无 tag 时回退 main）与构建镜像版本（默认 1.4，如 1.5）
 bash /path/to/install-workflows.sh --deploy-target app --ref 1.0.0 --build-image 1.5
 ```
 
-脚本会从 `wwjszz/.github` 的指定 `--ref`（默认 `main`）拉取模板并安装 `workflow-templates/` 下的全部 `.yml`/`.yaml` 模板到 `.github/workflows/`，自动写入 `deploy-target`、`@<ref>` 与 `build-image`（相同文件跳过，已有差异文件直接覆盖）。
+脚本会从 `wwjszz/.github` 的指定 `--ref`（默认自动取远端最新 tag，无 tag 时回退 `main`）拉取模板并安装 `workflow-templates/` 下的全部 `.yml`/`.yaml` 模板到 `.github/workflows/`，自动写入 `deploy-target`、`@<ref>` 与 `build-image`（相同文件跳过，已有差异文件直接覆盖）。
 
 ### 方式二：GitHub 页面或手动复制
 

@@ -13,6 +13,11 @@ on:
         type: string
         default: none
 
+      publish-library:
+        description: Publish C++ library to Nexus
+        type: boolean
+        default: false
+
       release-name:
         description: Application or strategy name; default to repository name
         type: string
@@ -28,8 +33,20 @@ on:
         description: SSH private key for source and private build dependencies
         required: true
 
+      STAR_NEXUS_USER:
+        description: Nexus username
+        required: false
+
+      STAR_NEXUS_TOKEN:
+        description: Nexus token
+        required: false
+
 permissions:
   contents: read
+
+env:
+  STAR_NEXUS_URL: ${{ vars.STAR_NEXUS_URL }}
+  STAR_NEXUS_REPO: ${{ vars.STAR_NEXUS_REPO }}
 
 jobs:
   tag:
@@ -93,7 +110,7 @@ jobs:
         with:
           build-image: ${{ inputs.build-image }}
           build-type: RelWithDebInfo
-          install: ${{ inputs.deploy-target != 'none' }}
+          install: ${{ inputs.deploy-target != 'none' || inputs.publish-library }}
 
       - name: Publish to server
         if: ${{ inputs.deploy-target != 'none' }}
@@ -103,3 +120,12 @@ jobs:
           release-name: ${{ inputs.release-name || github.event.repository.name }}
           publish-dir: ${{ inputs.publish-dir }}
           release-tag: ${{ needs.tag.outputs.tag }}
+
+      - name: Publish library to Nexus
+        if: ${{ inputs.publish-library }}
+        uses: $/actions/star-publish
+        with:
+          build-image: ${{ inputs.build-image }}
+        env:
+          STAR_NEXUS_USER: ${{ secrets.STAR_NEXUS_USER }}
+          STAR_NEXUS_TOKEN: ${{ secrets.STAR_NEXUS_TOKEN }}

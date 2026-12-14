@@ -44,7 +44,7 @@ case "$install_artifacts" in
 esac
 
 echo "Initializing the project..."
-git_setup
+git_setup --require-nexus
 
 if [[ ! -f ./build.sh || ! -x ./build.sh ]]; then
     echo "Project build.sh is missing or not executable." >&2

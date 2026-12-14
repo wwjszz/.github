@@ -16,6 +16,10 @@ on:
 permissions:
   contents: read
 
+env:
+  STAR_NEXUS_URL: ${{ vars.STAR_NEXUS_URL }}
+  STAR_NEXUS_REPO: ${{ vars.STAR_NEXUS_REPO }}
+
 jobs:
   build:
     name: Release build and test
@@ -33,3 +37,4 @@ jobs:
         with:
           build-image: ${{ inputs.build-image }}
           build-type: Release
+          install: true

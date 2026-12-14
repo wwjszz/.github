@@ -55,6 +55,10 @@ docker run --rm --init \
     --env GITHUB_REF \
     --env GITHUB_SHA \
     --env RELEASE_TAG \
+    --env STAR_NEXUS_URL \
+    --env STAR_NEXUS_REPO \
+    --env STAR_NEXUS_USER \
+    --env STAR_NEXUS_TOKEN \
     --env TZ=Asia/Shanghai \
     --env SSH_AUTH_SOCK=/run/ci-ssh-agent.sock \
     --env GIT_TERMINAL_PROMPT=0 \

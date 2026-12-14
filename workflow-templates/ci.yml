@@ -14,16 +14,16 @@ permissions:
 jobs:
   build:
     if: ${{ github.event.deleted != true }}
-    uses: wwjszz/.github/.github/workflows/cpp-build.yml@main
+    uses: wwjszz/.github/.github/workflows/cpp-build.yml@nexus-dev
     with:
-      build-image: localhost:5000/cxx_builder_devtoolset_8:1.4
+      build-image: localhost:5000/cxx_builder_devtoolset_8:1.5-test
     secrets:
       CI_SSH_KEY: ${{ secrets.CI_SSH_KEY }}
 
   coverage:
     needs: build
-    uses: wwjszz/.github/.github/workflows/cpp-coverage.yml@main
+    uses: wwjszz/.github/.github/workflows/cpp-coverage.yml@nexus-dev
     with:
-      build-image: localhost:5000/cxx_builder_devtoolset_8:1.4
+      build-image: localhost:5000/cxx_builder_devtoolset_8:1.5-test
     secrets:
       CI_SSH_KEY: ${{ secrets.CI_SSH_KEY }}

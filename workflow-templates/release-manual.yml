@@ -1,0 +1,32 @@
+name: C++ Release Manual
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    if: ${{ github.ref == 'refs/heads/master' }}
+    uses: wwjszz/.github/.github/workflows/cpp-release.yml@master
+    with:
+      build-image: localhost:5000/cxx_builder_devtoolset_8:1.4
+      release-tag: ${{ inputs.tag }}
+
+      # none：不发布文件；app：系统发布；strategy：策略发布
+      deploy-target: none
+
+      # 可选，默认使用当前仓库名
+      # release-name: YOUR_REPO
+
+      # 可选，默认使用 runner 配置的产物目录
+      # publish-dir: build/product/bin
+
+    secrets:
+      CI_SSH_KEY: ${{ secrets.CI_SSH_KEY }}

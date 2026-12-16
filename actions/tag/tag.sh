@@ -22,8 +22,14 @@ git fetch --prune origin '+refs/tags/*:refs/tags/*'
 
 tags_before="$(git tag --list | sort)"
 
-echo "Creating the next version tag with project build.sh..."
-./build.sh -T
+echo "Creating version tag..."
+if [[ -n "${RELEASE_TAG:-}" ]]; then
+    git check-ref-format "refs/tags/$RELEASE_TAG"
+    git tag -a -m "$RELEASE_TAG" -- "$RELEASE_TAG"
+    git push origin "refs/tags/$RELEASE_TAG"
+else
+    ./build.sh -T
+fi
 
 tags_after="$(git tag --list | sort)"
 release_tag="$(comm -13 \

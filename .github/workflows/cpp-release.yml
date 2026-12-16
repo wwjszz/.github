@@ -23,6 +23,12 @@ on:
         type: string
         default: ""
 
+      release-tag:
+        description: Explicit release tag, auto-generated if empty
+        required: false
+        type: string
+        default: ""
+
     secrets:
       CI_SSH_KEY:
         description: SSH private key for source and private build dependencies
@@ -63,6 +69,8 @@ jobs:
         uses: $/actions/tag
         with:
           build-image: ${{ inputs.build-image }}
+        env:
+          RELEASE_TAG: ${{ inputs.release-tag }}
 
   release:
     name: RelWithDebInfo build and publish

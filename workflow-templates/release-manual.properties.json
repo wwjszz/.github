@@ -1,0 +1,7 @@
+{
+    "name": "C++ Manual Tag and Release",
+    "description": "手动触发发布流程，指定版本 tag，执行 Release 编译测试、创建并推送 tag、RelWithDebInfo 编译测试，并按配置发布产物到服务器目录。",
+    "categories": [
+        "C++"
+    ]
+}

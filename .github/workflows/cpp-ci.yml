@@ -10,7 +10,7 @@ on:
         default: cpp-cicd-runner
 
       build-image:
-        description: Full build container image name (e.g. localhost:5000/cxx_builder_devtoolset_8:1.4)
+        description: Full build container image name (e.g. localhost:5000/cxx_builder_devtoolset_8:1.5-test)
         required: true
         type: string
 

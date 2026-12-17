@@ -4,7 +4,7 @@ on:
   workflow_call:
     inputs:
       build-image:
-        description: Full build container image name (e.g. localhost:5000/cxx_builder_devtoolset_8:1.4)
+        description: Full build container image name (e.g. localhost:5000/cxx_builder_devtoolset_8:1.5-test)
         required: true
         type: string
 
@@ -13,18 +13,24 @@ on:
         type: string
         default: none
 
+      deploy-name:
+        description: Deployment directory name, defaults to the repository name
+        type: string
+        default: ""
+
+      deploy-dir:
+        description: Project-relative source directory for deployment, defaults to the runner setting
+        type: string
+        default: ""
+
       publish-library:
         description: Publish C++ library to Nexus
         type: boolean
         default: false
 
-      release-name:
-        description: Application or strategy name; default to repository name
-        type: string
-        default: ""
-
-      publish-dir:
-        description: Optional project-relative directory; empty uses the runner default
+      release-tag:
+        description: Explicit release tag, auto-generated if empty
+        required: false
         type: string
         default: ""
 
@@ -74,12 +80,15 @@ jobs:
         with:
           build-image: ${{ inputs.build-image }}
           build-type: Release
+          require-nexus: ${{ inputs.publish-library }}
 
       - name: Generate and push version tag
         id: version
         uses: $/actions/tag
         with:
           build-image: ${{ inputs.build-image }}
+        env:
+          RELEASE_TAG: ${{ inputs.release-tag }}
 
   release:
     name: RelWithDebInfo build and publish
@@ -111,19 +120,20 @@ jobs:
           build-image: ${{ inputs.build-image }}
           build-type: RelWithDebInfo
           install: ${{ inputs.deploy-target != 'none' || inputs.publish-library }}
+          require-nexus: ${{ inputs.publish-library }}
 
-      - name: Publish to server
+      - name: Deploy to server
         if: ${{ inputs.deploy-target != 'none' }}
-        uses: $/actions/publish
+        uses: $/actions/deploy
         with:
           deploy-target: ${{ inputs.deploy-target }}
-          release-name: ${{ inputs.release-name || github.event.repository.name }}
-          publish-dir: ${{ inputs.publish-dir }}
+          deploy-name: ${{ inputs.deploy-name || github.event.repository.name }}
+          deploy-dir: ${{ inputs.deploy-dir }}
           release-tag: ${{ needs.tag.outputs.tag }}
 
       - name: Publish library to Nexus
         if: ${{ inputs.publish-library }}
-        uses: $/actions/star-publish
+        uses: $/actions/publish
         with:
           build-image: ${{ inputs.build-image }}
         env:

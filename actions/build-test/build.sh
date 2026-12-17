@@ -44,7 +44,16 @@ case "$install_artifacts" in
 esac
 
 echo "Initializing the project..."
-git_setup --require-nexus
+git_setup --clean
+# 如果不要求发布，不会要求必须全部都是预编译包
+if [[ "${REQUIRE_NEXUS:-false}" == "true" ]]; then
+    : "${STAR_NEXUS_URL:?STAR_NEXUS_URL is required}"
+    : "${STAR_NEXUS_REPO:?STAR_NEXUS_REPO is required}"
+
+    git_setup --require-nexus
+else
+    git_setup
+fi
 
 if [[ ! -f ./build.sh || ! -x ./build.sh ]]; then
     echo "Project build.sh is missing or not executable." >&2

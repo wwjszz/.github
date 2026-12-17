@@ -3,7 +3,7 @@ description: Create and push one version tag using the project build script
 
 inputs:
   build-image:
-    description: Full build container image name (e.g. localhost:5000/cxx_builder_devtoolset_8:1.4)
+    description: Full build container image name (e.g. localhost:5000/cxx_builder_devtoolset_8:1.5-test)
     required: true
 
 outputs:

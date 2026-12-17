@@ -1,0 +1,32 @@
+name: Deploy build output
+description: Move build output contents into the bin directory of the server release version
+
+inputs:
+  deploy-target:
+    description: app or strategy
+    required: true
+
+  deploy-name:
+    description: Application or strategy name
+    required: true
+
+  deploy-dir:
+    description: Project-relative source directory for deployment, defaults to the runner setting
+    required: false
+    default: ""
+
+  release-tag:
+    description: Version tag to publish
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - name: Deploy files
+      shell: bash
+      env:
+        DEPLOY_TARGET: ${{ inputs.deploy-target }}
+        RELEASE_NAME: ${{ inputs.deploy-name }}
+        PUBLISH_DIR: ${{ inputs.deploy-dir }}
+        RELEASE_TAG: ${{ inputs.release-tag }}
+      run: bash "$GITHUB_ACTION_PATH/deploy.sh"

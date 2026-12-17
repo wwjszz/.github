@@ -55,6 +55,7 @@ docker run --rm --init \
     --env GITHUB_REF \
     --env GITHUB_SHA \
     --env RELEASE_TAG \
+    --env REQUIRE_NEXUS \
     --env STAR_NEXUS_URL \
     --env STAR_NEXUS_REPO \
     --env STAR_NEXUS_USER \
@@ -62,7 +63,7 @@ docker run --rm --init \
     --env TZ=Asia/Shanghai \
     --env SSH_AUTH_SOCK=/run/ci-ssh-agent.sock \
     --env GIT_TERMINAL_PROMPT=0 \
-    --env 'GIT_SSH_COMMAND=ssh -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=/run/ci-known-hosts -o ConnectTimeout=10' \
+    --env 'GIT_SSH_COMMAND=ssh -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=/run/ci-known-hosts -o ConnectionAttempts=3 -o ConnectTimeout=20' \
     --entrypoint /bin/bash \
     "$BUILD_IMAGE" \
     /opt/ci/shared/container-entrypoint.sh "/opt/ci/$action_script" "$@"

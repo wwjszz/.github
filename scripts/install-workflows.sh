@@ -3,28 +3,29 @@
 set -euo pipefail
 
 DEFAULT_BUILD_IMAGE_REPO="localhost:5000/cxx_builder_devtoolset_8"
-DEFAULT_BUILD_IMAGE_TAG="1.4"
+DEFAULT_BUILD_IMAGE_TAG="1.5-test"
 WORKFLOW_REPO_URL="git@github.com:wwjszz/.github.git"
-DEFAULT_BRANCH="main"
+DEFAULT_BRANCH="master"
 
 usage() {
   cat <<USAGE
-Usage: bash /path/to/install-workflows.sh [--deploy-target TARGET] [--ref REF] [--build-image TAG]
+Usage: bash /path/to/install-workflows.sh [--deploy-target TARGET] [--publish-library] [--ref REF] [--build-image TAG]
 
   --deploy-target TARGET  none, app or strategy (default: none)
+  --publish-library       Publish a C++ library to Nexus on release (default: off)
   --ref REF               wwjszz/.github tag or branch (default: latest remote tag, fallback: ${DEFAULT_BRANCH})
-  --build-image TAG       Build image tag like 1.4 or 1.5 (default: ${DEFAULT_BUILD_IMAGE_TAG})
+  --build-image TAG       Build image tag like 1.4 or 1.5-test (default: ${DEFAULT_BUILD_IMAGE_TAG})
   -h, --help              Show this help
 
 Fetches wwjszz/.github at REF over SSH and installs all .yml/.yaml templates from workflow-templates/.
-Identical files are skipped; existing differing files are overwritten.
-Writes deploy-target, workflow @REF and build-image into the installed workflows.
+Writes deploy-target, publish-library, workflow @REF and build-image into the installed workflows.
 USAGE
 }
 
 die() { printf 'Error: %s\n' "$*" >&2; exit 1; }
 
 deploy_target=none
+publish_library=false
 workflow_ref=""
 build_image_tag="$DEFAULT_BUILD_IMAGE_TAG"
 
@@ -37,6 +38,10 @@ while [[ $# -gt 0 ]]; do
       ;;
     --deploy-target=*)
       deploy_target=${1#*=}
+      shift
+      ;;
+    --publish-library)
+      publish_library=true
       shift
       ;;
     --ref)
@@ -102,11 +107,16 @@ shopt -u nullglob
 
 [[ ${#workflows[@]} -gt 0 ]] || die "No .yml or .yaml templates found in workflow-templates/"
 
+if [[ "$publish_library" == true ]] && ! grep -Eq '^[[:space:]]+publish-library:' "$templates_dir/release.yml"; then
+  die "Release template at $workflow_ref does not support --publish-library. Select a newer --ref."
+fi
+
 mkdir "$scratch/generated"
 for workflow in "${workflows[@]}"; do
   template="$templates_dir/$workflow"
   sed \
     -e "s|^\([[:space:]]*deploy-target:\).*|\1 $deploy_target|" \
+    -e "s|^\([[:space:]]*publish-library:\).*|\1 $publish_library|" \
     -e "s|^\([[:space:]]*build-image:\).*|\1 $build_image|" \
     -e "s|\(uses:[[:space:]]*wwjszz/\.github/\.github/workflows/[^[:space:]@]*\)@[^[:space:]]*|\1@$workflow_ref|" \
     "$template" > "$scratch/generated/$workflow"
@@ -135,5 +145,5 @@ for workflow in "${workflows[@]}"; do
   fi
 done
 
-printf '\nRelease deploy-target: %s, ref: %s, build-image: %s. Review .github/workflows/, then commit and push.\n' \
-  "$deploy_target" "$workflow_ref" "$build_image"
+printf '\nRelease deploy-target: %s, publish-library: %s, ref: %s, build-image: %s. Review .github/workflows/, then commit and push.\n' \
+  "$deploy_target" "$publish_library" "$workflow_ref" "$build_image"

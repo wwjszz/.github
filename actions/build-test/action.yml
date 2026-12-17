@@ -3,7 +3,7 @@ description: Run git_setup and build, test, generate coverage, or install via pr
 
 inputs:
   build-image:
-    description: Full build container image name (e.g. localhost:5000/cxx_builder_devtoolset_8:1.4)
+    description: Full build container image name (e.g. localhost:5000/cxx_builder_devtoolset_8:1.5-test)
     required: true
 
   build-type:
@@ -26,6 +26,11 @@ inputs:
     required: false
     default: "false"
 
+  require-nexus:
+    description: Require all dependencies from Nexus
+    required: false
+    default: "false"
+
 runs:
   using: composite
   steps:
@@ -37,4 +42,5 @@ runs:
         RUN_TESTS: ${{ inputs.run-tests }}
         COVERAGE: ${{ inputs.coverage }}
         INSTALL: ${{ inputs.install }}
+        REQUIRE_NEXUS: ${{ inputs.require-nexus }}
       run: bash "$GITHUB_ACTION_PATH/../shared/run-container.sh" build-test/build.sh "$BUILD_TYPE" "$RUN_TESTS" "$COVERAGE" "$INSTALL"

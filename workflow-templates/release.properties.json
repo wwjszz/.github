@@ -1,5 +1,7 @@
 {
-  "name": "C++ Tag and Release",
-  "description": "master 分支收到推送后，执行 Release 编译测试、自动打 tag、RelWithDebInfo 编译测试，并按配置发布产物到服务器目录。",
-  "categories": ["C++"]
+  "name": "C++ Manual Tag and Release",
+  "description": "在 master 上手动发版。可指定 tag，留空时根据 version 文件生成。编译测试通过后打 tag，再按配置部署。",
+  "categories": [
+    "C++"
+  ]
 }
